@@ -23,8 +23,6 @@ export default function BuilderPage() {
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
     setGeneration({ status: "generating", progress: 0, message: "Starting generation..." });
-
-    // Simulate streaming for now — will connect to real API
     const steps = [
       { progress: 20, message: "Analyzing your prompt..." },
       { progress: 40, message: "Designing component structure..." },
@@ -32,12 +30,10 @@ export default function BuilderPage() {
       { progress: 80, message: "Building preview..." },
       { progress: 100, message: "Done!" },
     ];
-
     for (const step of steps) {
       await new Promise((r) => setTimeout(r, 800));
       setGeneration({ progress: step.progress, message: step.message });
     }
-
     setGeneration({ status: "complete", message: "Ready!" });
   };
 
@@ -48,25 +44,24 @@ export default function BuilderPage() {
 
       {/* LEFT — Prompt Panel */}
       <div className="w-[400px] flex-shrink-0 bg-white border-r border-gray-100 flex flex-col">
-        {/* Header */}
         <div className="p-5 border-b border-gray-100">
           <h2 className="font-semibold text-gray-900 mb-1">Describe your tool</h2>
           <p className="text-xs text-gray-400">Tell Atlas what you want to build</p>
         </div>
 
-        {/* Prompt Input */}
         <div className="flex-1 p-5 flex flex-col gap-4">
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Build me a CRM dashboard with customer list, revenue chart, and support ticket tracker..."
+            aria-label="Describe your tool"
             className="w-full flex-1 min-h-[200px] resize-none border border-gray-200 rounded-xl p-4 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-50 transition-all"
           />
 
-          {/* Model Selector */}
           <div className="relative">
             <button
               onClick={() => setShowModelMenu(!showModelMenu)}
+              aria-label="Select AI model"
               className="w-full flex items-center justify-between px-4 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:border-indigo-300 transition-colors bg-white"
             >
               <div className="flex items-center gap-2">
@@ -98,10 +93,10 @@ export default function BuilderPage() {
             )}
           </div>
 
-          {/* Generate Button */}
           <button
             onClick={handleGenerate}
             disabled={!prompt.trim() || generation.status === "generating"}
+            aria-label="Generate app with Atlas"
             className="w-full py-3 px-6 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-200 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {generation.status === "generating" ? (
@@ -120,7 +115,6 @@ export default function BuilderPage() {
           </button>
         </div>
 
-        {/* Progress */}
         {generation.status !== "idle" && (
           <div className="p-5 border-t border-gray-100">
             <div className="flex items-center justify-between mb-2">
@@ -147,13 +141,13 @@ export default function BuilderPage() {
 
       {/* RIGHT — Preview Panel */}
       <div className="flex-1 flex flex-col bg-gray-50">
-        {/* Preview Toolbar */}
         <div className="h-12 bg-white border-b border-gray-100 flex items-center justify-between px-5">
           <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
             {(["desktop", "tablet", "mobile"] as const).map((device) => (
               <button
                 key={device}
                 onClick={() => setPreviewDevice(device)}
+                aria-label={`Switch to ${device} view`}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors capitalize ${
                   previewDevice === device
                     ? "bg-white text-gray-900 shadow-sm"
@@ -176,20 +170,25 @@ export default function BuilderPage() {
                 Live Preview
               </button>
             )}
-            <button className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-50">
+            <button
+              aria-label="Deploy project"
+              className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-50"
+            >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
-                <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
               </svg>
               Deploy
             </button>
           </div>
         </div>
 
-        {/* Preview Area */}
         <div className="flex-1 flex items-start justify-center p-8 overflow-auto">
-          <div className={`${DEVICE_SIZES[previewDevice]} transition-all duration-300 bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden`}
-            style={{ minHeight: "500px" }}>
+          <div
+            className={`${DEVICE_SIZES[previewDevice]} transition-all duration-300 bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden`}
+            style={{ minHeight: "500px" }}
+          >
             {generation.status === "idle" && (
               <div className="h-full min-h-[500px] flex flex-col items-center justify-center gap-4 text-center p-8">
                 <div className="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center">

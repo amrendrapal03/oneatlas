@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DarkModeToggle } from "@/components/ui/dark-mode-toggle";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -42,9 +43,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             Settings
           </Link>
         </nav>
-        <div className="p-4 border-t border-gray-100">
-          <span className="text-sm text-gray-500">My Account</span>
-        </div>
+        <div className="p-4 border-t border-gray-100 flex items-center justify-between">
+        <span className="text-sm text-gray-500">My Account</span>
+        <DarkModeToggle />
+      </div>
       </aside>
       <main className="flex-1 ml-64 min-h-screen">
         {children}

@@ -19,8 +19,10 @@ const statusConfig = {
 
 export default function DashboardPage() {
   const { user } = useUser();
+
   return (
     <div className="p-8 max-w-6xl">
+      {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
@@ -29,16 +31,18 @@ export default function DashboardPage() {
           <p className="text-gray-500 mt-1">Here are your projects</p>
         </div>
         <Link
-          href="/builder"
-          onClick={() => toast.success("Opening builder!")}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-colors"
-        >
+  href="/builder"
+  onClick={() => toast.success("Opening builder!")}
+  className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-colors"
+>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M12 5v14M5 12h14"/>
           </svg>
           New Project
         </Link>
       </div>
+
+      {/* Stats */}
       <div className="grid grid-cols-4 gap-4 mb-8">
         {[
           { label: "Total Projects", value: "4", icon: "▦", color: "bg-indigo-50 text-indigo-600" },
@@ -55,6 +59,8 @@ export default function DashboardPage() {
           </div>
         ))}
       </div>
+
+      {/* Projects Grid */}
       <div className="grid grid-cols-2 gap-4">
         {MOCK_PROJECTS.map((project) => {
           const status = statusConfig[project.status as keyof typeof statusConfig];
@@ -72,20 +78,30 @@ export default function DashboardPage() {
               <p className="text-sm text-gray-500 mb-4">{project.description}</p>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-gray-400">Updated {project.updatedAt}</span>
-                <Link href={`/builder?project=${project.id}`} className="text-xs font-medium text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Link
+                  href={`/builder?project=${project.id}`}
+                  className="text-xs font-medium text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                >
                   Open →
                 </Link>
               </div>
             </div>
           );
         })}
-        <Link href="/builder" className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:border-indigo-300 hover:bg-indigo-50 transition-all group">
+
+        {/* New Project Card */}
+        <Link
+          href="/builder"
+          className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:border-indigo-300 hover:bg-indigo-50 transition-all group"
+        >
           <div className="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center group-hover:border-indigo-300 transition-colors">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2.5">
               <path d="M12 5v14M5 12h14"/>
             </svg>
           </div>
-          <span className="text-sm font-medium text-gray-500 group-hover:text-indigo-600 transition-colors">New Project</span>
+          <span className="text-sm font-medium text-gray-500 group-hover:text-indigo-600 transition-colors">
+            New Project
+          </span>
         </Link>
       </div>
     </div>
