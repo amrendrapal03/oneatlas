@@ -32,6 +32,12 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
     const { orgId, projectId } = await params;
     await requireOrgMember(orgId);
 
+    const project = await prisma.project.findFirst({
+      where: { id: projectId, orgId, status: { not: "DELETED" } },
+      select: { id: true },
+    });
+    if (!project) throw new NotFoundError("Project");
+
     const { page, limit } = paginationSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     );
@@ -39,12 +45,12 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
 
     const [deployments, total] = await Promise.all([
       prisma.deployment.findMany({
-        where: { projectId },
+        where: { projectId: project.id },
         orderBy: { version: "desc" },
         skip,
         take,
       }),
-      prisma.deployment.count({ where: { projectId } }),
+      prisma.deployment.count({ where: { projectId: project.id } }),
     ]);
 
     return ok(paginateResult(deployments, total, page, limit));
@@ -61,14 +67,12 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const body = createDeploymentSchema.parse(await req.json());
 
     // Verify project exists and belongs to org
-    const project = await prisma.project.findUnique({
-      where: { id: projectId },
+    const project = await prisma.project.findFirst({
+      where: { id: projectId, orgId, status: { not: "DELETED" } },
       select: { id: true, orgId: true, status: true, generatedCode: true },
     });
 
-    if (!project || project.orgId !== orgId || project.status === "DELETED") {
-      throw new NotFoundError("Project");
-    }
+    if (!project) throw new NotFoundError("Project");
 
     if (!project.generatedCode) {
       throw new DeploymentError(
@@ -133,5 +137,3 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     return errorResponse(error);
   }
 }
-
-

@@ -31,8 +31,12 @@ export async function GET(_req: NextRequest, { params }: RouteContext) {
     const { orgId, projectId, deploymentId } = await params;
     await requireOrgMember(orgId);
 
-    const deployment = await prisma.deployment.findUnique({
-      where: { id: deploymentId },
+    const deployment = await prisma.deployment.findFirst({
+      where: {
+        id: deploymentId,
+        projectId,
+        project: { orgId },
+      },
       select: {
         id: true,
         status: true,
@@ -49,9 +53,7 @@ export async function GET(_req: NextRequest, { params }: RouteContext) {
       },
     });
 
-    if (!deployment || deployment.project.orgId !== orgId) {
-      throw new NotFoundError("Deployment");
-    }
+    if (!deployment) throw new NotFoundError("Deployment");
 
     // Safety net: if stuck in an active state for too long, sync with CF
     const isActive = ["BUILDING", "DEPLOYING", "REPAIRING", "BUILD_RETRY"].includes(deployment.status);
@@ -95,4 +97,3 @@ export async function GET(_req: NextRequest, { params }: RouteContext) {
 
 // NOTE: This route uses deploymentService which depends on PostHog analytics
 // Deploy this on Serverless Runtime, not Edge Runtime
-

@@ -35,27 +35,21 @@ const updateWorkflowSchema = z.object({
   timezone: z.string().optional(),
 });
 
-const runWorkflowSchema = z.object({
-  inputData: z.record(z.unknown()).optional(),
-});
-
 // Helper — verify workflow belongs to this org+project
 async function getWorkflow(params: RouteContext["params"]) {
   const { orgId, projectId, workflowId } = await params;
-  const wf = await prisma.workflow.findUnique({
-    where: { id: workflowId },
+  const wf = await prisma.workflow.findFirst({
+    where: {
+      id: workflowId,
+      projectId,
+      project: { orgId },
+    },
     include: {
       project: { select: { orgId: true } },
     },
   });
 
-  if (
-    !wf ||
-    wf.projectId !== projectId ||
-    wf.project.orgId !== orgId
-  ) {
-    throw new NotFoundError("Workflow");
-  }
+  if (!wf) throw new NotFoundError("Workflow");
   return wf;
 }
 
@@ -164,5 +158,3 @@ export async function DELETE(_req: NextRequest, { params }: RouteContext) {
 // action segments on the same dynamic route file. Use a distinct fetch to
 // `POST /workflows/:id/run` which is handled by the companion `run/route.ts`.
 // This export is intentionally absent from this file — see run/route.ts.
-
-

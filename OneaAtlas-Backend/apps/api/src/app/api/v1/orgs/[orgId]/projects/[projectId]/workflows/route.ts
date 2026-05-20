@@ -14,7 +14,7 @@ import {
   buildOffsetArgs,
   paginateResult,
   PlanLimitError,
-  PLAN_LIMITS,
+  NotFoundError,
 } from "@oneatlas/shared";
 import { requireOrgMember } from "../../../../../../../../lib/auth";
 import { ok, created, errorResponse } from "../../../../../../../../lib/response";
@@ -24,10 +24,20 @@ interface RouteContext {
   params: Promise<{ orgId: string; projectId: string }>;
 }
 
+async function assertProjectAccess(projectId: string, orgId: string) {
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, orgId, status: { not: "DELETED" } },
+    select: { id: true },
+  });
+  if (!project) throw new NotFoundError("Project");
+  return project;
+}
+
 export async function GET(req: NextRequest, { params }: RouteContext) {
   try {
     const { orgId, projectId } = await params;
     await requireOrgMember(orgId);
+    await assertProjectAccess(projectId, orgId);
 
     const { page, limit } = paginationSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
@@ -67,6 +77,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
   try {
     const { orgId, projectId } = await params;
     const auth = await requireOrgMember(orgId, "MEMBER");
+    await assertProjectAccess(projectId, orgId);
     const body = createWorkflowSchema.parse(await req.json());
 
     // Plan limit check
@@ -112,5 +123,4 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     return errorResponse(error);
   }
 }
-
 

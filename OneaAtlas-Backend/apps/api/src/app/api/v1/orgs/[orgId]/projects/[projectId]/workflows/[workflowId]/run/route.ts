@@ -35,6 +35,16 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
     const { orgId, projectId, workflowId } = await params;
     await requireOrgMember(orgId);
 
+    const workflow = await prisma.workflow.findFirst({
+      where: {
+        id: workflowId,
+        projectId,
+        project: { orgId },
+      },
+      select: { id: true },
+    });
+    if (!workflow) throw new NotFoundError("Workflow");
+
     const { page, limit } = paginationSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     );
@@ -42,7 +52,7 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
 
     const [runs, total] = await Promise.all([
       prisma.workflowRun.findMany({
-        where: { workflowId },
+        where: { workflowId: workflow.id, orgId },
         orderBy: { createdAt: "desc" },
         skip,
         take,
@@ -58,7 +68,7 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
           createdAt: true,
         },
       }),
-      prisma.workflowRun.count({ where: { workflowId } }),
+      prisma.workflowRun.count({ where: { workflowId: workflow.id, orgId } }),
     ]);
 
     return ok(paginateResult(runs, total, page, limit));
@@ -74,8 +84,12 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const auth = await requireOrgMember(orgId, "MEMBER");
     const body = triggerSchema.parse(await req.json());
 
-    const workflow = await prisma.workflow.findUnique({
-      where: { id: workflowId },
+    const workflow = await prisma.workflow.findFirst({
+      where: {
+        id: workflowId,
+        projectId,
+        project: { orgId },
+      },
       select: {
         id: true,
         status: true,
@@ -85,13 +99,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       },
     });
 
-    if (
-      !workflow ||
-      workflow.projectId !== projectId ||
-      workflow.project.orgId !== orgId
-    ) {
-      throw new NotFoundError("Workflow");
-    }
+    if (!workflow) throw new NotFoundError("Workflow");
 
     if (workflow.status === "ARCHIVED") {
       throw new ForbiddenError("Archived workflows cannot be run.");
@@ -136,5 +144,4 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     return errorResponse(error);
   }
 }
-
 

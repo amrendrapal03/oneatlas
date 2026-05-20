@@ -12,7 +12,6 @@ import { prisma } from "@oneatlas/db";
 import {
   updateProjectSchema,
   NotFoundError,
-  ForbiddenError,
 } from "@oneatlas/shared";
 import { requireOrgMember } from "../../../../../../../lib/auth";
 import { ok, noContent, errorResponse } from "../../../../../../../lib/response";
@@ -23,11 +22,11 @@ interface RouteContext {
 }
 
 async function getProjectOrThrow(projectId: string, orgId: string) {
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, orgId, status: { not: "DELETED" } },
   });
 
-  if (!project || project.orgId !== orgId || project.status === "DELETED") {
+  if (!project) {
     throw new NotFoundError("Project");
   }
 
@@ -40,8 +39,8 @@ export async function GET(_req: NextRequest, { params }: RouteContext) {
     const { orgId, projectId } = await params;
     await requireOrgMember(orgId);
 
-    const project = await prisma.project.findUnique({
-      where: { id: projectId },
+    const project = await prisma.project.findFirst({
+      where: { id: projectId, orgId, status: { not: "DELETED" } },
       include: {
         deployments: {
           orderBy: { version: "desc" },
@@ -67,9 +66,7 @@ export async function GET(_req: NextRequest, { params }: RouteContext) {
       },
     });
 
-    if (!project || project.orgId !== orgId || project.status === "DELETED") {
-      throw new NotFoundError("Project");
-    }
+    if (!project) throw new NotFoundError("Project");
 
     return ok(project);
   } catch (error) {
@@ -134,5 +131,4 @@ export async function DELETE(_req: NextRequest, { params }: RouteContext) {
     return errorResponse(error);
   }
 }
-
 

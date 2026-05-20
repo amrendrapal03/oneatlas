@@ -34,15 +34,16 @@ oneatlas/
 │           ├── lib/
 │           │   ├── auth.ts                       # requireAuth, requireOrgMember, requireOrgAdmin
 │           │   └── response.ts                   # ok, created, noContent, errorResponse
-│           └── middleware.ts                     # Clerk auth + request logging + rate limiting
+│           └── middleware.ts                     # Clerk auth + request logging + rate limiting + subdomain routing
 │
 └── packages/
     ├── db/                         # @oneatlas/db — Prisma + Neon
     │   ├── prisma/
     │   │   ├── schema.prisma       # Full schema (all models + enums)
     │   │   └── migrations/         # Committed migration history
-    │   │       └── 20260515090250_init/
-    │   │           └── migration.sql
+│   │       ├── 20260515090250_init/
+│   │       ├── 20260515090923_add_workflowrun_orgid/
+│   │       └── 20260520120000_deployment_runtime_status/
     │   └── src/
     │       ├── client.ts           # Singleton Prisma client
     │       ├── index.ts            # Package entry point
@@ -84,20 +85,22 @@ oneatlas/
 ### 1. Prerequisites
 
 - Node.js ≥ 20
-- npm ≥ 10
+- pnpm via Corepack
 
 ### 2. Clone & install
 
 ```bash
 git clone https://github.com/aditiisingh0/OneaAtlas-Backend.git
-cd oneatlas
-npm install
+cd OneaAtlas-Backend
+corepack enable
+pnpm install
 ```
 
 ### 3. Set up environment variables
 
 ```bash
 cp .env.example .env
+cp .env.local.example .env.local
 # Fill in all values — see comments in .env.example
 ```
 
@@ -118,13 +121,13 @@ Required variables to get started:
 
 ```bash
 # Generate Prisma client from schema
-npm run db:generate
+pnpm db:generate
 
 # Apply all committed migrations to your Neon database
-npm run db:migrate
+pnpm --filter @oneatlas/db db:migrate
 
 # (Optional) Seed with demo data
-cd packages/db && npm run db:seed
+pnpm --filter @oneatlas/db db:seed
 ```
 
 > **Important:** Always use `prisma migrate deploy` (production) or `prisma migrate dev` (development) — never `prisma db push` on a shared database.
@@ -132,7 +135,7 @@ cd packages/db && npm run db:seed
 ### 5. Start development
 
 ```bash
-npm run dev
+pnpm dev
 # API server starts at http://localhost:3001
 ```
 
@@ -259,7 +262,7 @@ The `POST /generate` endpoint returns a Server-Sent Events stream:
 
 Every request goes through `middleware.ts` which handles:
 
-**Authentication** — Clerk session validation. Public routes (`/api/health`, `/api/webhooks/*`) bypass auth.
+**Authentication** — Clerk session validation. Public routes (`/api/health`, `/api/ready`, `/api/webhooks/*`) bypass auth.
 
 **Request Logging** — Every request emits a structured JSON log line:
 ```json
@@ -274,10 +277,10 @@ Every request goes through `middleware.ts` which handles:
 | `/generate` | 10 req/min |
 | `/deployments` (POST) | 5 req/min |
 
-Rate limiting is silently skipped in dev if `UPSTASH_REDIS_REST_URL` is not set.
+Rate limiting is skipped if `UPSTASH_REDIS_REST_URL` is not set.
 Returns `429` with `Retry-After` header when limit is exceeded.
 
-> **Required dependency:** `pnpm add @upstash/ratelimit @upstash/redis --filter @oneatlas/api`
+**Subdomain routing** — `{project}.oneatlas.app/*` is rewritten to the generated-app runtime shell.
 
 ---
 
@@ -285,17 +288,17 @@ Returns `429` with `Retry-After` header when limit is exceeded.
 
 ```bash
 # Root (runs across all apps/packages via Turborepo)
-npm run dev          # Start all dev servers in parallel
-npm run build        # Build everything
-npm run type-check   # TypeScript check all packages
-npm run lint         # ESLint all packages
+pnpm dev          # Start all dev servers in parallel
+pnpm build        # Build everything
+pnpm type-check   # TypeScript check all packages
+pnpm lint         # ESLint all packages
 
 # Database (run from root or packages/db)
-npm run db:generate  # Regenerate Prisma client after schema changes
-npm run db:migrate   # Create + apply a new migration (dev)
-npm run db:push      # Push schema without migration file (prototyping only — never on shared DB)
-npm run db:studio    # Open Prisma Studio at localhost:5555
-cd packages/db && npm run db:seed   # Seed demo data
+pnpm db:generate  # Regenerate Prisma client after schema changes
+pnpm db:migrate   # Create + apply a new migration (dev)
+pnpm db:push      # Push schema without migration file (prototyping only — never on shared DB)
+pnpm db:studio    # Open Prisma Studio at localhost:5555
+pnpm --filter @oneatlas/db db:seed   # Seed demo data
 ```
 
 ---
@@ -341,16 +344,30 @@ export async function POST(req: NextRequest, { params }: { params: { orgId: stri
 
 ---
 
-## What's Still TODO
+## Cloudflare Secrets
 
-These are stubs left in the code — not yet wired up:
+For Cloudflare Pages, keep secrets out of `wrangler.toml` and set them with:
+
+```bash
+pnpm --filter @oneatlas/api exec wrangler pages secret put DATABASE_URL --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put DIRECT_URL --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put CLERK_SECRET_KEY --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put UPSTASH_REDIS_REST_URL --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put UPSTASH_REDIS_REST_TOKEN --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put CLOUDFLARE_API_TOKEN --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put CLOUDFLARE_ACCOUNT_ID --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put CLOUDFLARE_ZONE_ID --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put CLOUDFLARE_WEBHOOK_SECRET --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put APP_SECRET --project-name=oneatlas-api
+pnpm --filter @oneatlas/api exec wrangler pages secret put CRON_SECRET --project-name=oneatlas-api
+```
+
+## Remaining Backend Notes
 
 | Item | File | Notes |
 |------|------|-------|
-| Job queue for deployments | `deployments/route.ts` | Wire up BullMQ or Cloudflare Queue |
-| Job queue for workflow runs | `workflows/[workflowId]/run/route.ts` | Same queue |
-| Cloudflare Workers deploy | `deployments/[deploymentId]/route.ts` | Implement using `@cloudflare/workers-sdk` |
-| Log shipping | `middleware.ts` | Add `@logtail/node` + `BETTERSTACK_SOURCE_TOKEN` |
+| Workflow run execution queue | `workflows/[workflowId]/run/route.ts` | Run records are created; execution worker still needs product-specific actions. |
+| AI type-check ownership | `packages/ai` | API type-check imports AI generation code, so AI package errors block API verification. |
 
 ---
 

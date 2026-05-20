@@ -12,6 +12,7 @@ import { Redis } from "@upstash/redis";
 import { RATE_LIMITS } from "@oneatlas/shared";
 import { extractBearerToken, verifyApiKey } from "./lib/apiKeys";
 import { withCors } from "./lib/cors";
+import { handleSubdomainRouting } from "./lib/subdomainRouter";
 
 // ── Route matchers ────────────────────────────────────────────────────────────
 
@@ -100,6 +101,19 @@ function log(fields: Record<string, unknown>) {
 export default clerkMiddleware(async (auth, req: NextRequest) => {
   const startMs = Date.now();
   const requestId = crypto.randomUUID();
+
+  const subdomainResponse = handleSubdomainRouting(req);
+  if (subdomainResponse) {
+    subdomainResponse.headers.set("x-request-id", requestId);
+    log({
+      requestId,
+      method: req.method,
+      path: req.nextUrl.pathname,
+      routedBy: "subdomain",
+      latencyMs: Date.now() - startMs,
+    });
+    return subdomainResponse;
+  }
 
   // Attach request ID so route handlers can read it from headers
   const requestHeaders = new Headers(req.headers);

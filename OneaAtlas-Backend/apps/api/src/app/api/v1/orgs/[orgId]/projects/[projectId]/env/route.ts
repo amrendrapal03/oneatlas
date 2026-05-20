@@ -14,11 +14,20 @@ import { createAuditLog } from "@oneatlas/db";
 import { projectEnvVarSchema, NotFoundError } from "@oneatlas/shared";
 import { requireOrgMember } from "../../../../../../../../lib/auth";
 import { ok, created, noContent, errorResponse } from "../../../../../../../../lib/response";
-import { encryptEnvValue, decryptEnvValue } from "../../../../../../../../lib/secrets";
+import { encryptEnvValue } from "../../../../../../../../lib/secrets";
 import { sanitizeString } from "../../../../../../../../lib/sanitize";
 
 interface RouteContext {
   params: Promise<{ orgId: string; projectId: string }>;
+}
+
+async function assertProjectAccess(projectId: string, orgId: string) {
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, orgId, status: { not: "DELETED" } },
+    select: { id: true },
+  });
+  if (!project) throw new NotFoundError("Project");
+  return project;
 }
 
 // ── GET — list env vars ───────────────────────────────────────────────────────
@@ -26,6 +35,7 @@ export async function GET(_req: NextRequest, { params }: RouteContext) {
   try {
     const { orgId, projectId } = await params;
     await requireOrgMember(orgId);
+    await assertProjectAccess(projectId, orgId);
 
     const vars = await prisma.projectEnvVar.findMany({
       where: { projectId },
@@ -51,6 +61,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
   try {
     const { orgId, projectId } = await params;
     const auth = await requireOrgMember(orgId, "MEMBER");
+    await assertProjectAccess(projectId, orgId);
     const body = projectEnvVarSchema.parse(await req.json());
 
     // Sanitize key (though the Zod schema already restricts to [A-Z0-9_])
@@ -97,6 +108,7 @@ export async function DELETE(req: NextRequest, { params }: RouteContext) {
   try {
     const { orgId, projectId } = await params;
     const auth = await requireOrgMember(orgId, "MEMBER");
+    await assertProjectAccess(projectId, orgId);
     const key = req.nextUrl.searchParams.get("key")?.toUpperCase();
 
     if (!key) {
@@ -126,5 +138,3 @@ export async function DELETE(req: NextRequest, { params }: RouteContext) {
     return errorResponse(error);
   }
 }
-
-
