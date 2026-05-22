@@ -65,6 +65,18 @@
     --sky-deep: #00B8E6;
     
   }
+  .dark {
+    --indigo: #818cf8;
+    --cream: #1e1e2e;
+    --ink: #e2e8f0;
+    --ink-soft: #94a3b8;
+    --ink-mute: #64748b;
+    --line: #2d3748;
+    --line-soft: #1a202c;
+    --white: #0f172a;
+    background-color: #0f172a;
+    color: #e2e8f0;
+  }
   * {
     border-color: hsl(var(--border, var(--line)));
   }

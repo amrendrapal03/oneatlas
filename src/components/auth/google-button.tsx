@@ -1,17 +1,31 @@
 "use client";
+import { useSignIn } from "@clerk/nextjs";
 import { useState } from "react";
 
 export function GoogleButton({ label }: { label: string }) {
+  const { signIn, isLoaded } = useSignIn();
   const [loading, setLoading] = useState(false);
+
+  const handleGoogleLogin = async () => {
+    if (!isLoaded) return;
+    setLoading(true);
+    try {
+      await signIn.authenticateWithRedirect({
+        strategy: "oauth_google",
+        redirectUrl: "/sso-callback",
+        redirectUrlComplete: "/dashboard",
+      });
+    } catch (err) {
+      console.error("Google login error:", err);
+      setLoading(false);
+    }
+  };
+
   return (
     <button
       type="button"
-      onClick={() => {
-        setLoading(true);
-        // UI-only placeholder; real OAuth wiring goes here later.
-        setTimeout(() => setLoading(false), 1200);
-      }}
-      disabled={loading}
+      onClick={handleGoogleLogin}
+      disabled={loading || !isLoaded}
       className="w-full inline-flex items-center justify-center gap-3 h-11 rounded-md border border-[#E3E8EE] bg-white hover:bg-[#F6F9FC] transition-colors text-sm font-medium text-[#0A2540] disabled:opacity-60"
     >
       {loading ? (

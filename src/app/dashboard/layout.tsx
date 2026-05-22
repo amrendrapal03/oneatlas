@@ -1,28 +1,7 @@
-"use client";
-import { useAuth } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
+import { DarkModeToggle } from "@/components/ui/dark-mode-toggle";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { isLoaded, isSignedIn } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (isLoaded && !isSignedIn) {
-      router.push("/login");
-    }
-  }, [isLoaded, isSignedIn, router]);
-
-  if (!isLoaded) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAFBFF]">
-        <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-[#FAFBFF] flex">
       <aside className="w-64 bg-white border-r border-gray-100 flex flex-col fixed h-full z-10">
@@ -64,13 +43,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             Settings
           </Link>
         </nav>
-        <div className="p-4 border-t border-gray-100 flex items-center gap-3">
-          <UserButton />
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-gray-900">My Account</span>
-            <span className="text-xs text-gray-500">Manage profile</span>
-          </div>
-        </div>
+        <div className="p-4 border-t border-gray-100 flex items-center justify-between">
+        <span className="text-sm text-gray-500">My Account</span>
+        <DarkModeToggle />
+      </div>
       </aside>
       <main className="flex-1 ml-64 min-h-screen">
         {children}
