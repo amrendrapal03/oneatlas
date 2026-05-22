@@ -29,10 +29,9 @@ export function Steps() {
                 </svg>
               </span>
             </div>
-            <h3 className="step-title">Start with an idea</h3>
+            <h3 className="step-title">From idea to working software</h3>
             <p className="step-desc">
-              Describe the app or workflow you want to create. Drop in a
-              screenshot, paste a doc, or just type what you need.
+              Tell OneAtlas what you want to build, and watch it generate a real product foundation — interfaces, workflows, data models, and app logic included from the very first prompt.
             </p>
             <div className="step-preview sp1">
               <div className="sp-input">
@@ -64,10 +63,9 @@ export function Steps() {
                 </svg>
               </span>
             </div>
-            <h3 className="step-title">Watch it come to life</h3>
+            <h3 className="step-title">Your backend, already in motion</h3>
             <p className="step-desc">
-              OneAtlas generates the schema, UI, and business logic in real
-              time — your app is live before you finish your coffee.
+              Authentication, databases, APIs, permissions, storage, and operational logic are automatically structured behind the scenes, so your app behaves like production software from day one.
             </p>
             <div className="step-preview sp2">
               <div className="sp2-bars">
@@ -114,10 +112,9 @@ export function Steps() {
                 </svg>
               </span>
             </div>
-            <h3 className="step-title">Refine and ship</h3>
+            <h3 className="step-title">Built to go live fast</h3>
             <p className="step-desc">
-              Tweak layouts, add integrations, invite your team. When you&apos;re
-              happy, hit publish — it&apos;s live on your own domain instantly.
+              OneAtlas comes with hosting, deployment, analytics, custom domains, environments, and scaling built in — eliminating the setup work between building and launching.
             </p>
             <div className="step-preview sp3">
               <div className="sp3-pub">
@@ -144,10 +141,9 @@ export function Steps() {
                 </svg>
               </span>
             </div>
-            <h3 className="step-title">Invite your team</h3>
+            <h3 className="step-title">AI-native by default</h3>
             <p className="step-desc">
-              Add teammates, set roles and permissions, and collaborate in real
-              time. Everyone gets access to exactly what they need.
+              Use the latest AI models, agents, and workflows inside your product without managing providers or integrations. OneAtlas intelligently routes tasks to the right models so your team can focus on building, not configuring.
             </p>
             <div className="step-preview">
               <div className="sp4-avatars">

@@ -184,34 +184,16 @@ export function Platform() {
             <span className="pf-eyebrow">
               <span className="num">02</span>Platform
             </span>
-            <h2 className="pf-title">
-              Everything
-              <br />
-              you need,
+            <h2 className="pf-title" style={{ fontSize:"clamp(36px,5vw,70px)" }}>
+              Everything you need,
               <br />
               <span className="grad">built-in.</span>
             </h2>
           </div>
           <div className="pf-meta">
-            <p className="pf-sub">
-              A complete stack delivered as one product. Database, auth,
-              hosting, jobs, integrations and edge — all preconfigured, all
-              working together from day one.
+            <p className="pf-sub" style={{ fontSize:16, maxWidth:420, color:"#425466", lineHeight:1.6 }}>
+              A complete platform delivered as one product — database, auth, hosting, and AI tools all preconfigured and working together from day one.
             </p>
-            <div className="pf-stats">
-              <div className="pf-stat">
-                <div className="n grad-purple">12+</div>
-                <div className="l">Built-in services</div>
-              </div>
-              <div className="pf-stat">
-                <div className="n grad-coral">500+</div>
-                <div className="l">Integrations</div>
-              </div>
-              <div className="pf-stat">
-                <div className="n grad-mint">0</div>
-                <div className="l">DevOps required</div>
-              </div>
-            </div>
           </div>
         </header>
 
@@ -229,13 +211,9 @@ export function Platform() {
                 <span className="hero-pill">realtime</span>
               </div>
               <div className="hero-body">
-                <div className="pf-tile-title">
-                  Your full stack,
-                  <br />
-                  delivered as one product.
-                </div>
+                <div className="pf-tile-title">AI-Native Backend.</div>
                 <p className="pf-tile-desc">
-                  Every app ships with database, API, auth, jobs and hosting wired together.
+                  Generate APIs, logic, automations, and storage instantly — no servers or boilerplate required.
                 </p>
               </div>
               <a className="hero-cta" href="#">
@@ -366,9 +344,9 @@ export function Platform() {
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Go live in one click.</div>
+              <div className="pf-tile-title">One-Click Launch.</div>
               <p className="pf-tile-desc">
-                Custom domains, SSL and global edge — included with every app.
+                Ship AI products globally in seconds — hosting, scaling, and infrastructure already handled.
               </p>
             </div>
           </article>
@@ -418,9 +396,9 @@ export function Platform() {
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Auth, roles &amp; permissions.</div>
+              <div className="pf-tile-title">Authentication &amp; Access Control.</div>
               <p className="pf-tile-desc">
-                Login, signup and row-level security wired in.
+                Built-in auth, permissions, and user roles ready from day one.
               </p>
             </div>
           </article>
@@ -455,9 +433,9 @@ export function Platform() {
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Scheduled jobs &amp; workflows.</div>
+              <div className="pf-tile-title">Agents &amp; Automated Workflows.</div>
               <p className="pf-tile-desc">
-                Cron, queues, retries and webhook fan-out — managed for you.
+                Let AI agents and automations run your operations in the background 24/7.
               </p>
               <button className="add-task-btn" onClick={() => setTaskRowOpen((o) => !o)}>
                 + New Job
@@ -468,7 +446,7 @@ export function Platform() {
           {/* Integrations orbit */}
           <article className="pf-tile t-int">
             <span className="pf-tile-tag">
-              <span className="dot" />500+ integrations
+              <span className="dot" />Integrations
             </span>
             <div className="pf-tile-visual">
               <div className="int-vis">
@@ -505,9 +483,9 @@ export function Platform() {
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Plug into your stack.</div>
+              <div className="pf-tile-title">Deep Integrations.</div>
               <p className="pf-tile-desc">
-                Payments, comms, storage, CRMs — already mapped.
+                Connect AI models, payments, CRMs, email, and thousands of tools in just a few clicks.
               </p>
             </div>
           </article>
@@ -547,9 +525,9 @@ export function Platform() {
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Fast, everywhere.</div>
+              <div className="pf-tile-title">Visual Database &amp; Content Layer.</div>
               <p className="pf-tile-desc">
-                Edge-optimised, sub-100ms median worldwide.
+                Manage your app's data, content, and workflows visually without touching backend code.
               </p>
             </div>
           </article>
